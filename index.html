@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<title>Sevimli Sorular</title>
+<style>
+  body {
+    font-family: 'Comic Sans MS', cursive, sans-serif;
+    text-align: center;
+    background: #ffe6f0;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+  }
+
+  #container {
+    margin-top: 100px;
+  }
+
+  button {
+    padding: 15px 25px;
+    font-size: 20px;
+    margin: 10px;
+    cursor: pointer;
+    border: none;
+    border-radius: 12px;
+    background-color: #ff99cc;
+    color: white;
+    transition: 0.3s;
+  }
+
+  button:hover {
+    background-color: #ff66aa;
+  }
+
+  #question {
+    font-size: 30px;
+    margin-bottom: 20px;
+  }
+
+  #message {
+    font-size: 28px;
+    margin-top: 20px;
+    min-height: 40px;
+  }
+
+  .floating {
+    position: absolute;
+    font-size: 30px;
+  }
+
+  .static {
+    position: absolute;
+    font-size: 30px;
+  }
+
+  .hidden {
+    display: none;
+  }
+
+  #bigKiss {
+    font-size: 120px;
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%) scale(0);
+    animation: popKiss 1s forwards;
+  }
+
+  @keyframes popKiss {
+    0% { transform: translate(-50%, -50%) scale(0); opacity: 0; }
+    50% { transform: translate(-50%, -50%) scale(1.2); opacity: 1; }
+    100% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+  }
+</style>
+</head>
+<body>
+
+<div id="container">
+  <div id="question">Uslu durdun mu hastanede?</div>
+  <button id="yes">Evet</button>
+  <button id="no">Hayır</button>
+  <div id="message"></div>
+</div>
+
+<script>
+let step = 0;
+const questionEl = document.getElementById('question');
+const messageEl = document.getElementById('message');
+const yesBtn = document.getElementById('yes');
+const noBtn = document.getElementById('no');
+
+yesBtn.addEventListener('click', () => nextStep('Evet'));
+noBtn.addEventListener('click', () => nextStep('Hayır'));
+
+function nextStep(answer) {
+  if(answer === 'Hayır') {
+    messageEl.textContent = 'Emin misin? Hayıra tıklarsan ödülünü alamayacaksın!';
+    return;
+  }
+
+  if(step === 0 && answer === 'Evet') {
+    messageEl.textContent = 'Evet, durdum.';
+    questionEl.textContent = 'İnanamadım, emin misin?';
+    step++;
+  } else if(step === 1 && answer === 'Evet') {
+    messageEl.textContent = '';
+    questionEl.textContent = 'Hmm peki, beni seviyor musun?';
+    step++;
+  } else if(step === 2 && answer === 'Evet') {
+    messageEl.textContent = 'Bende seni çok seviyorum MUAAAHHH 💋';
+    questionEl.textContent = '';
+    yesBtn.classList.add('hidden');
+    noBtn.classList.add('hidden');
+    createStaticFloating(25); // ekran nesneleri
+    createMovingObjects();     // sürekli uçan dudak, kalpler ve civciv
+    showBigKiss();             // büyük son öpücük
+  } else {
+    messageEl.textContent = 'Lütfen Evet ile ilerle 😉';
+  }
+}
+
+// Sabit ve hafif yukarı hareket eden nesneler
+function createStaticFloating(count) {
+  const emojis = ['❤️','❤️','❤️','💋','🐥']; // kalpler daha fazla
+  for(let i=0; i<count; i++) {
+    let item = document.createElement('div');
+    item.classList.add('static');
+    item.style.left = Math.random() * (window.innerWidth - 50) + 'px';
+    item.style.top = Math.random() * window.innerHeight + 'px';
+    item.style.fontSize = (30 + Math.random() * 30) + 'px';
+    item.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+    document.body.appendChild(item);
+
+    setInterval(() => {
+      let top = parseFloat(item.style.top);
+      top -= 0.6; // biraz daha hızlı
+      if(top < 0) top = window.innerHeight;
+      item.style.top = top + 'px';
+    }, 30);
+  }
+}
+
+// Büyük sabit öpücük
+function showBigKiss() {
+  const kiss = document.createElement('div');
+  kiss.id = 'bigKiss';
+  kiss.textContent = '💋';
+  document.body.appendChild(kiss);
+}
+
+// Sürekli uçan kalpler, civcivler ve öpücükler
+function createMovingObjects() {
+  setInterval(() => {
+    const emojis = ['❤️','❤️','❤️','💋','🐥']; // kalpler çoğunlukta
+    let item = document.createElement('div');
+    item.classList.add('floating');
+    item.style.left = Math.random() * window.innerWidth + 'px';
+    item.style.top = window.innerHeight + 'px';
+    item.style.fontSize = (20 + Math.random() * 30) + 'px';
+    item.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+    document.body.appendChild(item);
+
+    let top = window.innerHeight;
+    const move = setInterval(() => {
+      top -= 1; // hızlı hareket
+      item.style.top = top + 'px';
+      if(top < -50) {
+        item.remove();
+        clearInterval(move);
+      }
+    }, 20);
+  }, 200);
+}
+</script>
+
+</body>
+</html>
